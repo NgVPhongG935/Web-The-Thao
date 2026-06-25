@@ -1,0 +1,7 @@
+cd d:\webmoi
+pocketbase serve --http="127.0.0.1:8080"
+npm run dev
+
+# Trừ tồn kho khi khách đặt hàng — tạo file .env.local:
+# POCKETBASE_ADMIN_EMAIL=email-superuser-pocketbase
+# POCKETBASE_ADMIN_PASSWORD=mat-khau-superuser

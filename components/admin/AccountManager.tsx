@@ -26,6 +26,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { adminSelectMdClassName } from "@/lib/admin/select-styles";
 
 type FilterId = "all" | "staff" | "customers";
 
@@ -39,10 +40,7 @@ const emptyForm: SaveAccountInput = {
   passwordConfirm: "",
 };
 
-const selectClass = cn(
-  "h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-100 [color-scheme:dark]",
-  "focus:outline-none focus:ring-1 focus:ring-white/20",
-);
+const selectClass = adminSelectMdClassName;
 
 function roleLabel(role: AccountRole) {
   return role === "admin" ? "Nhân viên" : "Khách hàng";

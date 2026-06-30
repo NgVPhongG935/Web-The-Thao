@@ -3,6 +3,7 @@ import { Inter, Outfit } from "next/font/google";
 import { PromoBanner } from "@/components/layout/PromoBanner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { SupportChatWidget } from "@/components/support/SupportChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
@@ -37,7 +38,7 @@ export default function RootLayout({
       lang="vi"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${outfit.variable} h-full antialiased scroll-smooth`}
+      className={`${inter.variable} ${outfit.variable} dark h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-background grain">
         <ThemeProvider>
@@ -53,6 +54,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <SupportChatWidget />
           <Toaster position="top-center" />
         </ThemeProvider>
       </body>

@@ -52,7 +52,7 @@ export function SearchBar({ className, onNavigate }: SearchBarProps) {
   return (
     <div ref={ref} className={cn("relative w-full", className)}>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/70 pointer-events-none" strokeWidth={1.75} />
         <Input
           type="search"
           placeholder="Tìm giày, áo, bóng..."
@@ -62,7 +62,7 @@ export function SearchBar({ className, onNavigate }: SearchBarProps) {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          className="pl-9 h-9 bg-secondary/40 border-border/80 rounded-sm"
+          className="pl-10 h-10 rounded-xl border-border/60 bg-white/[0.04] shadow-inner shadow-black/10 focus-visible:ring-primary/30"
           aria-label="Tìm kiếm sản phẩm"
           aria-expanded={showDropdown}
           aria-haspopup="listbox"
@@ -73,7 +73,7 @@ export function SearchBar({ className, onNavigate }: SearchBarProps) {
       {showDropdown && (
         <div
           role="listbox"
-          className="absolute top-full left-0 right-0 mt-1.5 z-[60] rounded-sm border border-border bg-surface-elevated shadow-lg overflow-hidden"
+          className="absolute top-full left-0 right-0 mt-2 z-[60] rounded-xl border border-border/80 bg-surface-elevated shadow-xl shadow-black/25 overflow-hidden"
         >
           {results.length > 0 ? (
             <ul className="max-h-80 overflow-y-auto py-1">

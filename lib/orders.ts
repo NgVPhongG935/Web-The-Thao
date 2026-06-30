@@ -1,8 +1,14 @@
-import pb, { pbErrorMessage } from "@/lib/pocketbase";
+import pb, { pbErrorMessage, refreshAuth } from "@/lib/pocketbase";
 import { enrichCartItemsStock, validateOrderStock } from "@/lib/inventory";
 import { requestApplyOrderStock } from "@/lib/apply-order-stock";
 import { useOrdersStore } from "@/lib/store/orders";
 import { getCurrentUserProfile } from "@/lib/user-profile";
+import { computeOrderPricing, type AppliedPromo } from "@/lib/promo/pricing";
+import type { PaymentMethodId } from "@/lib/payment-methods";
+import { redeemPromoCode } from "@/lib/promo/client";
+import { mapVipProfile } from "@/lib/vip/user";
+import { isVipCustomerRecord } from "@/lib/vip/eligibility";
+import { mergeOrderLists, reconcileLocalOrdersWithRemote, fallbackOrderCode } from "@/lib/orders-merge";
 import type { CartItem, Order, OrderStatus } from "@/lib/types";
 import type { RecordModel } from "pocketbase";
 
@@ -142,7 +148,9 @@ interface SubmitOrderInput {
   address: string;
   note?: string;
   items: CartItem[];
-  total: number;
+  total?: number;
+  promo?: AppliedPromo | null;
+  paymentMethod?: PaymentMethodId;
 }
 
 function orderToPbPayload(order: Order) {
@@ -159,19 +167,30 @@ function orderToPbPayload(order: Order) {
       image: item.image,
       size: item.size,
       price: item.price,
+      basePrice: item.basePrice ?? item.price,
       quantity: item.quantity,
     })),
     total_price: order.total,
     status: orderStatusToPb(normalizeOrderStatus(order.status)),
   };
   if (order.userId) payload.user_id = order.userId;
+  if (order.subtotal != null) payload.subtotal = order.subtotal;
+  if (order.vipTierApplied) payload.vip_tier_applied = order.vipTierApplied;
+  if (order.vipDiscountPercent != null) payload.vip_discount_percent = order.vipDiscountPercent;
+  if (order.vipDiscountAmount != null) payload.vip_discount_amount = order.vipDiscountAmount;
+  if (order.promoCode) payload.promo_code = order.promoCode;
+  if (order.promoDiscountPercent != null)
+    payload.promo_discount_percent = order.promoDiscountPercent;
+  if (order.promoDiscountAmount != null) payload.promo_discount_amount = order.promoDiscountAmount;
+  if (order.paymentMethod) payload.payment_method = order.paymentMethod;
+  if (order.spendCounted != null) payload.vip_spend_counted = order.spendCounted;
   return payload;
 }
 
 function mapPbOrderRecord(r: RecordModel): Order {
   return {
     id: r.id,
-    orderCode: r.order_code as string,
+    orderCode: fallbackOrderCode(r),
     customerName: r.customer_name as string,
     phone: normalizePhone(String(r.phone ?? "")),
     address: r.address as string,
@@ -182,6 +201,19 @@ function mapPbOrderRecord(r: RecordModel): Order {
     createdAt: r.created,
     userId: (r.user_id as string) || undefined,
     pbSynced: true,
+    subtotal: r.subtotal != null ? Number(r.subtotal) : undefined,
+    vipTierApplied: (r.vip_tier_applied as Order["vipTierApplied"]) || undefined,
+    vipDiscountPercent:
+      r.vip_discount_percent != null ? Number(r.vip_discount_percent) : undefined,
+    vipDiscountAmount:
+      r.vip_discount_amount != null ? Number(r.vip_discount_amount) : undefined,
+    promoCode: (r.promo_code as string) || undefined,
+    promoDiscountPercent:
+      r.promo_discount_percent != null ? Number(r.promo_discount_percent) : undefined,
+    promoDiscountAmount:
+      r.promo_discount_amount != null ? Number(r.promo_discount_amount) : undefined,
+    paymentMethod: (r.payment_method as string) || undefined,
+    spendCounted: r.vip_spend_counted === true,
   };
 }
 
@@ -232,10 +264,21 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
   }
 
   const phone = normalizePhone(input.phone);
+  await refreshAuth();
   const userId =
     pb.authStore.isValid && pb.authStore.record?.id
       ? (pb.authStore.record.id as string)
       : undefined;
+
+  const isVip = !!(userId && isVipCustomerRecord(pb.authStore.record));
+  const vipTier = isVip ? mapVipProfile(pb.authStore.record!).vipTier : undefined;
+
+  const pricing = computeOrderPricing(itemsWithStock, {
+    isVip,
+    vipTier,
+    promo: input.promo ?? null,
+  });
+
   const order: Order = {
     id: crypto.randomUUID(),
     orderCode: genOrderCode(),
@@ -243,12 +286,21 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
     phone,
     address: input.address.trim(),
     note: input.note?.trim() || undefined,
-    items: input.items,
-    total: input.total,
+    items: pricing.items,
+    subtotal: pricing.subtotal,
+    total: pricing.total,
+    vipTierApplied: pricing.vipTier,
+    vipDiscountPercent: pricing.vipDiscountPercent,
+    vipDiscountAmount: pricing.vipDiscountAmount,
+    promoCode: pricing.promoCode,
+    promoDiscountPercent: pricing.promoDiscountPercent,
+    promoDiscountAmount: pricing.promoDiscountAmount,
+    paymentMethod: input.paymentMethod,
     status: "pending",
     createdAt: new Date().toISOString(),
     userId,
     pbSynced: false,
+    spendCounted: false,
   };
 
   let savedRemote = false;
@@ -258,7 +310,7 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
     order.id = await pushOrderToPocketBase(order);
     savedRemote = true;
     order.pbSynced = true;
-    const stockResult = await requestApplyOrderStock(order.id, input.items, 1, {
+    const stockResult = await requestApplyOrderStock(order.id, pricing.items, 1, {
       orderCode: order.orderCode,
       reason: "order_deduct",
     });
@@ -273,10 +325,15 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
 
   if (userId) {
     const store = useOrdersStore.getState();
-    if (typeof store.rememberMyOrder === "function") {
-      store.rememberMyOrder({ ...order, userId, pbSynced: savedRemote });
+    if (savedRemote) {
+      store.removeByOrderCodes([order.orderCode]);
+      if (input.promo?.promoId) {
+        void redeemPromoCode(input.promo.promoId);
+      }
+    } else if (typeof store.rememberMyOrder === "function") {
+      store.rememberMyOrder({ ...order, userId, pbSynced: false });
     } else {
-      store.addOrder({ ...order, userId, pbSynced: savedRemote });
+      store.addOrder({ ...order, userId, pbSynced: false });
     }
   }
 
@@ -337,11 +394,11 @@ export async function fetchOrdersByPhone(phone: string): Promise<Order[]> {
 
   try {
     const remote = await fetchOrdersFromPbByPhone(normalized);
-    const merged = new Map<string, Order>();
-    [...remote, ...local].forEach((o) => merged.set(o.orderCode, o));
-    return [...merged.values()].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    const merged = mergeOrderLists(remote, local);
+    useOrdersStore.setState({
+      orders: reconcileLocalOrdersWithRemote(remote, useOrdersStore.getState().orders),
+    });
+    return merged;
   } catch {
     return local.sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
@@ -390,11 +447,11 @@ export async function fetchOrdersForCurrentUser(): Promise<Order[]> {
     }
   }
 
-  const merged = new Map<string, Order>();
-  [...remoteByCode.values(), ...local].forEach((o) => merged.set(o.orderCode, o));
-  return [...merged.values()].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  const merged = mergeOrderLists([...remoteByCode.values()], local);
+  useOrdersStore.setState({
+    orders: reconcileLocalOrdersWithRemote([...remoteByCode.values()], store.orders),
+  });
+  return merged;
 }
 
 export { pbErrorMessage };

@@ -1,5 +1,5 @@
 import { mapProduct, type PbProduct } from "@/lib/admin";
-import type { CategorySlug, Product } from "@/lib/types";
+import type { CategorySlug, Product, SurfaceType } from "@/lib/types";
 import { products } from "@/lib/data/products";
 import { getProductImages } from "@/lib/images";
 import pb, { POCKETBASE_URL } from "@/lib/pocketbase";
@@ -22,6 +22,15 @@ export function parsePbCategory(raw: string): CategorySlug | undefined {
 
 function isValidSalePrice(price: number, salePrice?: number): boolean {
   return salePrice !== undefined && salePrice > 0 && salePrice < price;
+}
+
+function inferSurface(p: PbProduct): SurfaceType | undefined {
+  const haystack = `${p.name} ${p.description} ${p.slug}`.toUpperCase();
+  if (/\bFG\b|FIRM GROUND|SÂN CỎ TỰ NHIÊN/.test(haystack)) return "FG";
+  if (/\bAG\b|ARTIFICIAL GRASS|CỎ NHÂN TẠO/.test(haystack)) return "AG";
+  if (/\bTF\b|\bTURF\b|SÂN NHÂN TẠO/.test(haystack)) return "TF";
+  if (/\bSG\b|SOFT GROUND/.test(haystack)) return "SG";
+  return undefined;
 }
 
 export function pbProductToCatalogProduct(
@@ -54,6 +63,7 @@ export function pbProductToCatalogProduct(
     stockBySize:
       Object.keys(p.stockBySize).length > 0 ? p.stockBySize : undefined,
     stock: p.stock > 0 ? p.stock : undefined,
+    surface: inferSurface(p),
   };
 }
 

@@ -137,6 +137,14 @@ export function PbRulesHint({
           </ol>
         </div>
       )}
+      {collection === "subscribers" && (
+        <p className="text-xs text-muted-foreground">
+          Chạy{" "}
+          <code className="text-foreground">node scripts/setup-newsletter-pocketbase.mjs</code>{" "}
+          để tạo collection với field <code className="text-foreground">email</code> (unique).
+          Khách đăng ký qua form footer; chỉ admin xem/xóa danh sách.
+        </p>
+      )}
       <ol className="list-decimal list-inside text-muted-foreground space-y-1">
         <li>
           Mở{" "}

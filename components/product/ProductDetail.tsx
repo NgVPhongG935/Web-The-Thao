@@ -26,6 +26,8 @@ import {
   ProductStockPanel,
 } from "@/components/product/ProductStockDisplay";
 import { useCartStore } from "@/lib/store/cart";
+import { ProductReviews } from "@/components/product/ProductReviews";
+import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { cn } from "@/lib/utils";
 
 interface ProductDetailProps {
@@ -101,6 +103,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
         image,
         size: selectedSize,
         price: effectivePrice,
+        basePrice: product.price,
       },
       lineStock,
     );
@@ -154,9 +157,15 @@ export function ProductDetail({ product }: ProductDetailProps) {
           <p className="text-[11px] uppercase tracking-wider text-primary/80 mb-1 font-medium">
             {product.brand}
           </p>
-          <h1 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold mb-4 text-balance tracking-tight">
-            {product.name}
-          </h1>
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <h1 className="font-heading text-2xl md:text-3xl lg:text-4xl font-semibold text-balance tracking-tight">
+              {product.name}
+            </h1>
+            <WishlistButton
+              productSlug={product.slug}
+              className="shrink-0 mt-1 h-10 w-10 rounded-full border border-border"
+            />
+          </div>
 
           <div className="flex items-baseline gap-3 mb-5 tabular-nums">
             <span
@@ -273,6 +282,8 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </div>
         </div>
       </div>
+
+      <ProductReviews productSlug={product.slug} productName={product.name} />
 
       {related.length > 0 && (
         <section className="mt-16 pt-12 border-t border-border/60">

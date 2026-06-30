@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { ProductImage } from "@/components/product/ProductImage";
+import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import type { Product } from "@/lib/types";
 import { formatPrice, getDiscountPercent } from "@/lib/format";
 import { getEffectivePrice } from "@/lib/data/products";
@@ -10,17 +11,27 @@ import {
   ProductStockLine,
 } from "@/components/product/ProductStockDisplay";
 
+import type { ReviewSummary } from "@/lib/reviews";
+
 interface ProductCardProps {
   product: Product;
+  reviewSummary?: ReviewSummary;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, reviewSummary }: ProductCardProps) {
   const effectivePrice = getEffectivePrice(product);
   const hasSale = product.salePrice !== undefined;
   const inStock = isInStock(product.stock);
 
   return (
-    <Link href={`/product/${product.slug}`} className="group block">
+    <article className="group block relative">
+      <div className="absolute top-3 right-3 z-10">
+        <WishlistButton
+          productSlug={product.slug}
+          className="h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background"
+        />
+      </div>
+      <Link href={`/product/${product.slug}`} className="block">
       <div className="surface-card surface-card-hover overflow-hidden mb-3 p-2">
         <div className="relative aspect-square overflow-hidden rounded-lg bg-secondary">
           <ProductImage
@@ -48,20 +59,26 @@ export function ProductCard({ product }: ProductCardProps) {
       <p className="text-[11px] uppercase tracking-wider text-primary/80 mb-1 font-medium">
         {product.brand}
       </p>
-      <h3 className="text-sm leading-snug line-clamp-2 mb-2 group-hover:text-primary transition-colors font-medium">
+      <h3 className="text-sm leading-snug line-clamp-2 mb-1 group-hover:text-primary transition-colors font-medium">
         {product.name}
       </h3>
-      <div className="flex items-baseline gap-2 text-sm tabular-nums">
-        <span className={hasSale ? "text-[var(--sale)] font-medium" : "font-medium"}>
+      {reviewSummary && reviewSummary.count > 0 && (
+        <p className="text-xs text-muted-foreground mb-2 tabular-nums">
+          ★ {reviewSummary.average} ({reviewSummary.count})
+        </p>
+      )}
+      <div className="flex items-baseline gap-2 text-sm">
+        <span className={hasSale ? "price-display-sale" : "price-display"}>
           {formatPrice(effectivePrice)}
         </span>
         {hasSale && (
-          <span className="text-muted-foreground line-through text-xs">
+          <span className="text-muted-foreground line-through text-xs tabular-nums">
             {formatPrice(product.price)}
           </span>
         )}
       </div>
       <ProductStockLine stock={product.stock} />
-    </Link>
+      </Link>
+    </article>
   );
 }

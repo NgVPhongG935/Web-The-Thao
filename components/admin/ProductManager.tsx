@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Trash2, X, Images } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,12 +20,10 @@ import {
   deleteProduct,
   fetchInventoryHistoryByProduct,
   fetchAllProducts,
-  getProductsCollectionSchema,
   resolveProductSizes,
   saveProduct,
   seedMockProducts,
   type PbProduct,
-  type ProductsCollectionSchema,
 } from "@/lib/admin";
 import { parsePbCategory } from "@/lib/catalog";
 import { getProductBySlug } from "@/lib/data/products";
@@ -34,6 +32,9 @@ import type { InventoryHistoryItem, StockBySize } from "@/lib/types";
 import { formatPrice, getDiscountPercent, salePriceFromPercent } from "@/lib/format";
 import { pbErrorMessage } from "@/lib/pocketbase";
 import { PbRulesHint } from "@/components/admin/PbRulesHint";
+import { ProductImageEditor } from "@/components/admin/ProductImageEditor";
+import { ProductImagesDialog } from "@/components/admin/ProductImagesDialog";
+import { adminSelectMdClassName, adminSelectRoundClassName } from "@/lib/admin/select-styles";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -118,18 +119,17 @@ export function ProductManager() {
   const [loading, setLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
-  const [imageUrl, setImageUrl] = useState("");
   const [sizeInput, setSizeInput] = useState("");
   const [activePreset, setActivePreset] = useState<keyof typeof SIZE_PRESETS | null>(null);
   const [salePercent, setSalePercent] = useState<number | "">("");
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [pbSchema, setPbSchema] = useState<ProductsCollectionSchema | null>(null);
   const [stockDelta, setStockDelta] = useState<Record<string, number | "">>({});
   const [adjustReason, setAdjustReason] = useState("");
   const [adjustingStock, setAdjustingStock] = useState(false);
   const [stockHistory, setStockHistory] = useState<InventoryHistoryItem[]>([]);
   const [stockReasonType, setStockReasonType] =
     useState<(typeof STOCK_REASON_OPTIONS)[number]["value"]>("stock_import");
+  const [imageEditProduct, setImageEditProduct] = useState<PbProduct | null>(null);
 
   const load = () =>
     fetchAllProducts()
@@ -141,7 +141,6 @@ export function ProductManager() {
 
   useEffect(() => {
     load();
-    void getProductsCollectionSchema().then(setPbSchema);
   }, []);
 
   const applySavedToForm = (saved: PbProduct) => {
@@ -158,7 +157,6 @@ export function ProductManager() {
         : "",
     );
     setActivePreset(detectActivePreset(sizes));
-    setImageUrl("");
   };
 
   const totalStockUnits = list.reduce((sum, product) => sum + (product.stock ?? 0), 0);
@@ -173,7 +171,6 @@ export function ProductManager() {
   const openCreate = () => {
     setEditing(null);
     setForm(empty);
-    setImageUrl("");
     setSizeInput("");
     setSalePercent("");
     setActivePreset(null);
@@ -193,7 +190,6 @@ export function ProductManager() {
       sizes,
       stockBySize: syncStockBySizeWithSizes(p.stockBySize, sizes),
     });
-    setImageUrl("");
     setSizeInput("");
     setSalePercent(
       p.sale_price && p.price > 0 ? getDiscountPercent(p.price, p.sale_price) : "",
@@ -294,21 +290,6 @@ export function ProductManager() {
     return CATEGORY_LABELS[category] ?? category.replaceAll("-", " ");
   };
 
-  const addImageUrl = () => {
-    const url = imageUrl.trim();
-    if (!/^https?:\/\//i.test(url)) {
-      toast.error("URL phải bắt đầu bằng http:// hoặc https://");
-      return;
-    }
-    if (form.images.includes(url)) return;
-    setForm({ ...form, images: [...form.images, url] });
-    setImageUrl("");
-  };
-
-  const removeImageUrl = (url: string) => {
-    setForm({ ...form, images: form.images.filter((u) => u !== url) });
-  };
-
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -402,7 +383,8 @@ export function ProductManager() {
       const saved = nextList.find((item) => item.id === editing.id);
       if (saved) {
         applySavedToForm(saved);
-        setStockHistory(await fetchInventoryHistoryByProduct(saved.id));
+        const nextHistory = await fetchInventoryHistoryByProduct(saved.id);
+        setStockHistory(nextHistory);
       }
       setStockDelta({});
       setAdjustReason("");
@@ -589,13 +571,6 @@ export function ProductManager() {
         </section>
       )}
 
-      {pbSchema && !pbSchema.hasImageUrls && (
-        <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
-          Thiếu field <code className="text-rose-50">image_urls</code> (JSON) trên PocketBase —
-          ảnh URL sẽ không lưu được khi bấm Lưu.
-        </div>
-      )}
-
       <section className="overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.03] shadow-[0_22px_80px_rgba(0,0,0,0.22)]">
         <div className="flex flex-col gap-2 border-b border-white/8 px-6 py-5">
           <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">
@@ -648,13 +623,18 @@ export function ProductManager() {
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+                      <button
+                        type="button"
+                        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:ring-2 hover:ring-white/20"
+                        title="Sửa ảnh"
+                        onClick={() => setImageEditProduct(p)}
+                      >
                         {p.images[0] && !brokenImages[p.id] ? (
                           <Image
                             src={p.images[0]}
                             alt={p.name}
                             fill
-                            className="object-cover"
+                            className="object-cover object-top"
                             unoptimized
                             onError={() =>
                               setBrokenImages((prev) => ({ ...prev, [p.id]: true }))
@@ -662,10 +642,10 @@ export function ProductManager() {
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.09),transparent_65%)] px-2 text-center text-[10px] font-medium leading-4 text-zinc-500">
-                            Ảnh sản phẩm
+                            Ảnh SP
                           </div>
                         )}
-                      </div>
+                      </button>
                       <div className="min-w-0 space-y-1">
                         <p className="truncate font-medium text-zinc-100">{p.name}</p>
                         <p className="truncate text-xs text-zinc-500">{p.slug}</p>
@@ -716,6 +696,15 @@ export function ProductManager() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        className="rounded-full hover:bg-white/[0.08]"
+                        title="Sửa ảnh"
+                        onClick={() => setImageEditProduct(p)}
+                      >
+                        <Images className="h-3.5 w-3.5" />
+                      </Button>
                       <Button
                         size="icon-sm"
                         variant="ghost"
@@ -787,7 +776,7 @@ export function ProductManager() {
               <div className="space-y-2">
                 <Label className="text-zinc-300">Danh mục</Label>
                 <select
-                  className="border-white/10 bg-white/[0.03]"
+                  className={adminSelectMdClassName}
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   required
@@ -974,7 +963,7 @@ export function ProductManager() {
                   <div className="space-y-2">
                     <Label className="text-zinc-300">Loại biến động kho</Label>
                     <select
-                      className="h-10 rounded-full border border-white/10 bg-white/[0.03] px-3 text-sm text-zinc-100 [color-scheme:dark]"
+                      className={adminSelectRoundClassName}
                       value={stockReasonType}
                       onChange={(e) =>
                         setStockReasonType(
@@ -983,11 +972,7 @@ export function ProductManager() {
                       }
                     >
                       {STOCK_REASON_OPTIONS.map((option) => (
-                        <option
-                          key={option.value}
-                          value={option.value}
-                          className="bg-zinc-950 text-zinc-100"
-                        >
+                        <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
                       ))}
@@ -1050,53 +1035,15 @@ export function ProductManager() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-zinc-300">Ảnh (image_urls)</Label>
-              <div className="flex gap-2">
-                <Input
-                  className="border-white/10 bg-white/[0.03]"
-                  placeholder="https://images.unsplash.com/..."
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addImageUrl();
-                    }
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="shrink-0 rounded-full border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
-                  onClick={addImageUrl}
-                >
-                  Thêm ảnh
-                </Button>
-              </div>
-              {form.images.length > 0 && (
-                <ul className="space-y-2 pt-1">
-                  {form.images.map((url) => (
-                    <li
-                      key={url}
-                      className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3"
-                    >
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white/[0.05]">
-                        <Image src={url} alt="" fill className="object-cover" unoptimized />
-                      </div>
-                      <p className="flex-1 truncate text-xs text-zinc-400">{url}</p>
-                      <Button
-                        type="button"
-                        size="icon-sm"
-                        variant="ghost"
-                        className="shrink-0 rounded-full hover:bg-white/[0.08]"
-                        onClick={() => removeImageUrl(url)}
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <Label className="text-zinc-300">Ảnh sản phẩm</Label>
+              <p className="text-xs text-zinc-500">
+                Ảnh đầu tiên là ảnh chính hiển thị trên danh sách và trang sản phẩm.
+              </p>
+              <ProductImageEditor
+                images={form.images}
+                onChange={(images) => setForm({ ...form, images })}
+                uploadPrefix={form.name.trim() || editing?.name}
+              />
             </div>
             {editing && (
               <div className="space-y-3 border-t border-white/8 pt-4">
@@ -1152,6 +1099,25 @@ export function ProductManager() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <ProductImagesDialog
+        product={imageEditProduct}
+        open={imageEditProduct !== null}
+        onOpenChange={(open) => {
+          if (!open) setImageEditProduct(null);
+        }}
+        onSaved={(updated) => {
+          setList((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+          if (editing?.id === updated.id) {
+            applySavedToForm(updated);
+          }
+          setBrokenImages((prev) => {
+            const next = { ...prev };
+            delete next[updated.id];
+            return next;
+          });
+        }}
+      />
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function ProductImage({
       src={src}
       alt={alt}
       fill
-      className={cn("object-cover", className)}
+      className={cn("object-cover object-top", className)}
       sizes={sizes}
       priority={priority}
       unoptimized={useUnoptimized}

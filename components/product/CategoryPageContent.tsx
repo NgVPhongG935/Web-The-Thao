@@ -44,6 +44,13 @@ export function CategoryPageContent({ slug }: CategoryPageContentProps) {
   );
   const [sort, setSort] = useState<SortOption>("newest");
 
+  useEffect(() => {
+    const fromUrl = searchParams.get("surface") as SurfaceType | null;
+    const next =
+      fromUrl && surfaces.includes(fromUrl) ? fromUrl : ("" as const);
+    setSelectedSurface(next);
+  }, [searchParams, slug]);
+
   const filteredProducts = useMemo(() => {
     let result = [...allProducts];
 

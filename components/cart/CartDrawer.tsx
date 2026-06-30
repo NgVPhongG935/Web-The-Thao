@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { ProductImage } from "@/components/product/ProductImage";
@@ -18,6 +18,10 @@ import { useCartStore } from "@/lib/store/cart";
 import { fetchPbStockMap, getSizeStock, type PbStockEntry } from "@/lib/inventory";
 import { ProductStockLine } from "@/components/product/ProductStockDisplay";
 import { formatPrice } from "@/lib/format";
+import { loadCurrentUserProfile, type UserProfile } from "@/lib/user-profile";
+import { computeGuestPricing, computeVipPricing } from "@/lib/vip/pricing";
+import { getTierLabel } from "@/lib/vip/tiers";
+import { isVipCustomerRole } from "@/lib/vip/eligibility";
 
 function useCartStockMap() {
   const items = useCartStore((s) => s.items);
@@ -184,9 +188,20 @@ export function CartDrawer() {
 }
 
 export function CartSummary() {
-  const { items, removeItem, updateQuantity, getTotalPrice, clearCart } =
-    useCartStore();
+  const { items, removeItem, updateQuantity, clearCart } = useCartStore();
   const getLineStock = useCartStockMap();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+
+  useEffect(() => {
+    void loadCurrentUserProfile().then(setProfile);
+  }, []);
+
+  const pricing = useMemo(() => {
+    if (profile && isVipCustomerRole(profile.role) && profile.vipPercent > 0) {
+      return computeVipPricing(items, profile.vipTier);
+    }
+    return computeGuestPricing(items);
+  }, [items, profile]);
 
   const handleQuantityChange = (
     productId: string,
@@ -298,10 +313,21 @@ export function CartSummary() {
 
       <div className="border p-6 h-fit space-y-4">
         <h2 className="font-semibold">Tóm tắt đơn hàng</h2>
+        {profile && profile.vipPercent > 0 && (
+          <p className="text-xs text-amber-700 dark:text-amber-300">
+            VIP {getTierLabel(profile.vipTier)} — giảm {profile.vipPercent}% trên giá gốc
+          </p>
+        )}
         <div className="flex justify-between text-sm">
           <span>Tạm tính</span>
-          <span>{formatPrice(getTotalPrice())}</span>
+          <span>{formatPrice(pricing.subtotal)}</span>
         </div>
+        {pricing.vipDiscountAmount > 0 && (
+          <div className="flex justify-between text-sm text-amber-700 dark:text-amber-300">
+            <span>Giảm VIP</span>
+            <span>-{formatPrice(pricing.vipDiscountAmount)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-sm text-muted-foreground">
           <span>Phí vận chuyển</span>
           <span>Miễn phí</span>
@@ -309,7 +335,7 @@ export function CartSummary() {
         <Separator />
         <div className="flex justify-between font-semibold">
           <span>Tổng cộng</span>
-          <span>{formatPrice(getTotalPrice())}</span>
+          <span>{formatPrice(pricing.total)}</span>
         </div>
         <Link href="/checkout" className={cn(buttonVariants(), "w-full rounded-none h-12")}>
           Thanh toán

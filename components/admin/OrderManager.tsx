@@ -14,15 +14,14 @@ import {
 } from "@/lib/orders";
 import { useOrdersStore } from "@/lib/store/orders";
 import { formatPrice } from "@/lib/format";
+import { paymentMethodBadgeClass, paymentMethodLabel } from "@/lib/payment-methods";
 import { pbErrorMessage } from "@/lib/pocketbase";
 import { PbRulesHint } from "@/components/admin/PbRulesHint";
 import { cn } from "@/lib/utils";
+import { adminSelectRoundClassName } from "@/lib/admin/select-styles";
 import type { Order } from "@/lib/types";
 
-const selectClass = cn(
-  "h-10 rounded-full border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-100 [color-scheme:dark]",
-  "focus:outline-none focus:ring-1 focus:ring-white/20",
-);
+const selectClass = adminSelectRoundClassName;
 
 function getStatusBadgeClass(status: Order["status"]) {
   switch (status) {
@@ -45,6 +44,14 @@ export function OrderManager() {
   const [statusFilter, setStatusFilter] = useState<"all" | OrderFlowStatus>("all");
   const [query, setQuery] = useState("");
   const hasUnsynced = useOrdersStore((s) => s.hasUnsynced());
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("status");
+    if (s && ORDER_FLOW.includes(s as OrderFlowStatus)) {
+      setStatusFilter(s as OrderFlowStatus);
+    }
+  }, []);
 
   const load = () =>
     fetchAllOrders()
@@ -176,11 +183,9 @@ export function OrderManager() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as "all" | OrderFlowStatus)}
         >
-          <option value="all" className="bg-zinc-950 text-zinc-100">
-            Tất cả trạng thái
-          </option>
+          <option value="all">Tất cả trạng thái</option>
           {ORDER_FLOW.map((status) => (
-            <option key={status} value={status} className="bg-zinc-950 text-zinc-100">
+            <option key={status} value={status}>
               {orderStatusLabel(status)}
             </option>
           ))}
@@ -227,7 +232,7 @@ export function OrderManager() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-sm">
+          <table className="w-full min-w-[980px] text-sm">
             <thead className="bg-white/[0.03] text-left text-zinc-500">
               <tr>
                 <th className="px-6 py-4 text-xs font-medium uppercase tracking-[0.12em]">
@@ -238,6 +243,9 @@ export function OrderManager() {
                 </th>
                 <th className="px-6 py-4 text-xs font-medium uppercase tracking-[0.12em]">
                   Tổng tiền
+                </th>
+                <th className="px-6 py-4 text-xs font-medium uppercase tracking-[0.12em]">
+                  Thanh toán
                 </th>
                 <th className="px-6 py-4 text-xs font-medium uppercase tracking-[0.12em]">
                   Trạng thái
@@ -277,6 +285,22 @@ export function OrderManager() {
                     </div>
                   </td>
                   <td className="px-6 py-4">
+                    {o.paymentMethod ? (
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "rounded-full px-3 py-1 text-[11px] font-medium max-w-[160px] truncate",
+                          paymentMethodBadgeClass(o.paymentMethod),
+                        )}
+                        title={paymentMethodLabel(o.paymentMethod)}
+                      >
+                        {paymentMethodLabel(o.paymentMethod)}
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-zinc-500">Chưa ghi</span>
+                    )}
+                  </td>
+                  <td className="px-6 py-4">
                     <Badge
                       variant="outline"
                       className={cn("rounded-full px-3 py-1", getStatusBadgeClass(o.status))}
@@ -291,11 +315,7 @@ export function OrderManager() {
                       onChange={(e) => setStatus(o.id, e.target.value as OrderFlowStatus)}
                     >
                       {ORDER_FLOW.map((s) => (
-                      <option
-                        key={s}
-                        value={s}
-                        className="bg-zinc-950 text-zinc-100"
-                      >
+                        <option key={s} value={s}>
                           {orderStatusLabel(s)}
                         </option>
                       ))}
@@ -313,7 +333,7 @@ export function OrderManager() {
               ))}
               {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center">
+                  <td colSpan={7} className="px-6 py-16 text-center">
                     <div className="mx-auto max-w-md space-y-2">
                       <p className="font-heading text-lg font-semibold text-zinc-100">
                         Không có đơn phù hợp

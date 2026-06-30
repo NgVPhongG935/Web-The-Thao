@@ -2,6 +2,34 @@ cd d:\webmoi
 pocketbase serve --http="127.0.0.1:8080"
 npm run dev
 
-# Trừ tồn kho khi khách đặt hàng — tạo file .env.local:
+# .env.local — PocketBase superuser (API admin + setup scripts):
 # POCKETBASE_ADMIN_EMAIL=email-superuser-pocketbase
 # POCKETBASE_ADMIN_PASSWORD=mat-khau-superuser
+# NEXT_PUBLIC_POCKETBASE_URL=http://127.0.0.1:8080
+
+# VIP member:
+# node scripts/setup-vip-pocketbase.mjs
+
+# Thư viện ảnh + slot trang chủ:
+# node scripts/setup-media-pocketbase.mjs
+
+# Yêu thích + đánh giá sản phẩm (chạy lại để patch admin xóa review):
+# node scripts/setup-customer-pocketbase.mjs
+
+# Lịch sử đơn hàng + lịch sử kho:
+# node scripts/setup-orders-pocketbase.mjs
+
+# Chat hỗ trợ khách ↔ admin:
+# node scripts/setup-support-pocketbase.mjs
+
+# Chat AI v2 (escalate + sender ai):
+# node scripts/setup-support-v2-pocketbase.mjs
+# Groq qua OpenAI SDK:
+# OPENAI_BASE_URL=https://api.groq.com/openai/v1
+# OPENAI_API_KEY=gsk_... (https://console.groq.com)
+# OPENAI_MODEL=llama-3.3-70b-versatile
+# Nếu AI im lặng: node scripts/debug-support-ai.mjs
+# SUPPORT_AI_SECRET_KEY=... (tùy chọn — mã kích hoạt AI trong tin nhắn)
+# AI chỉ trả lời khi tin có từ khóa (size, giá, #ai, ...) — sửa lib/support/ai/routing.ts
+
+# Xóa chat: POST /api/support/clear-thread (khách xóa thread + tin nhắn)

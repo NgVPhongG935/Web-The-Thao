@@ -24,6 +24,8 @@ import {
   type OrderFlowStatus,
 } from "@/lib/orders";
 import { requestApplyOrderStock } from "@/lib/apply-order-stock";
+import { handleVipSpendOnOrderStatusChange } from "@/lib/vip/recalculate";
+import { fallbackOrderCode } from "@/lib/orders-merge";
 import type { RecordModel } from "pocketbase";
 
 export interface PbProduct {
@@ -73,7 +75,7 @@ export function mapOrder(r: RecordModel): Order {
   const mappedStatus = mapPbOrderStatus(r.status) as OrderStatus;
   return {
     id: r.id,
-    orderCode: r.order_code as string,
+    orderCode: fallbackOrderCode(r),
     customerName: r.customer_name as string,
     phone: r.phone as string,
     address: r.address as string,
@@ -82,7 +84,21 @@ export function mapOrder(r: RecordModel): Order {
     total: Number(r.total_price ?? r.total ?? 0),
     status: mappedStatus,
     createdAt: r.created,
+    userId: (r.user_id as string) || undefined,
     stockDeducted: r.stock_deducted === true,
+    subtotal: r.subtotal != null ? Number(r.subtotal) : undefined,
+    vipTierApplied: (r.vip_tier_applied as Order["vipTierApplied"]) || undefined,
+    vipDiscountPercent:
+      r.vip_discount_percent != null ? Number(r.vip_discount_percent) : undefined,
+    vipDiscountAmount:
+      r.vip_discount_amount != null ? Number(r.vip_discount_amount) : undefined,
+    promoCode: (r.promo_code as string) || undefined,
+    promoDiscountPercent:
+      r.promo_discount_percent != null ? Number(r.promo_discount_percent) : undefined,
+    promoDiscountAmount:
+      r.promo_discount_amount != null ? Number(r.promo_discount_amount) : undefined,
+    paymentMethod: (r.payment_method as string) || undefined,
+    spendCounted: r.vip_spend_counted === true,
   };
 }
 
@@ -235,7 +251,7 @@ export function mapAccount(r: RecordModel): PbAccount {
 /** @deprecated dùng mapAccount */
 export const mapCustomer = mapAccount;
 
-function dedupeOrdersByCode(orders: Order[]) {
+export function dedupeOrdersByCode(orders: Order[]) {
   const byCode = new Map<string, Order>();
   let duplicateCount = 0;
 
@@ -261,34 +277,8 @@ function dedupeOrdersByCode(orders: Order[]) {
 }
 
 export async function fetchAdminStats() {
-  const [orders, products, users] = await Promise.all([
-    pb.collection("orders").getFullList({ sort: "-created" }),
-    pb.collection("products").getFullList(),
-    pb.collection("users").getFullList(),
-  ]);
-
-  const { orders: mapped } = dedupeOrdersByCode(orders.map(mapOrder));
-  const mappedProducts = products.map(mapProduct);
-  const revenue = mapped
-    .filter((o) => o.status === "completed")
-    .reduce((sum, o) => sum + o.total, 0);
-  const cancelledOrderCount = mapped.filter((o) => o.status === "cancelled").length;
-  const lowStockCount = mappedProducts.filter((product) => {
-    const stock = product.stock ?? 0;
-    return stock > 0 && stock <= 5;
-  }).length;
-  const outOfStockCount = mappedProducts.filter((product) => (product.stock ?? 0) <= 0).length;
-
-  return {
-    revenue,
-    productCount: products.length,
-    orderCount: mapped.length,
-    customerCount: users.length,
-    cancelledOrderCount,
-    lowStockCount,
-    outOfStockCount,
-    latestOrders: mapped.slice(0, 5),
-  };
+  const { fetchDashboardStats } = await import("@/lib/dashboard");
+  return fetchDashboardStats();
 }
 
 export async function fetchAllOrders() {
@@ -345,7 +335,7 @@ export async function fetchOrderStatusHistory(orderId: string) {
   try {
     const res = await pb.collection("order_status_history").getFullList({
       filter: `order_id = "${orderId}"`,
-      sort: "-created",
+      sort: "-id",
     });
     return res.map(mapOrderStatusHistory);
   } catch {
@@ -357,7 +347,7 @@ export async function fetchInventoryHistoryByOrder(orderId: string) {
   try {
     const res = await pb.collection("inventory_history").getFullList({
       filter: `order_id = "${orderId}"`,
-      sort: "-created",
+      sort: "-id",
     });
     return res.map(mapInventoryHistory);
   } catch {
@@ -369,7 +359,7 @@ export async function fetchInventoryHistoryByProduct(productId: string) {
   try {
     const res = await pb.collection("inventory_history").getFullList({
       filter: `product_id = "${productId}"`,
-      sort: "-created",
+      sort: "-id",
     });
     return res.map(mapInventoryHistory);
   } catch {
@@ -380,7 +370,7 @@ export async function fetchInventoryHistoryByProduct(productId: string) {
 export async function fetchAllInventoryHistory() {
   try {
     const res = await pb.collection("inventory_history").getFullList({
-      sort: "-created",
+      sort: "-id",
     });
     return res.map(mapInventoryHistory);
   } catch {
@@ -401,10 +391,16 @@ export async function fetchOrderDetail(orderId: string): Promise<AdminOrderDetai
 }
 
 export async function updateOrderStatus(id: string, status: OrderFlowStatus) {
-  const before = mapOrder(await pb.collection("orders").getOne(id));
+  const rawRecord = await pb.collection("orders").getOne(id);
+  const before = mapOrder(rawRecord);
   const pbStatus = orderStatusToPb(status);
 
-  await pb.collection("orders").update(id, { status: pbStatus });
+  const patch: Record<string, unknown> = { status: pbStatus };
+  if (!String(rawRecord.order_code ?? "").trim()) {
+    patch.order_code = `SK-${id.slice(-8).toUpperCase()}`;
+  }
+
+  await pb.collection("orders").update(id, patch);
 
   // Khi admin hủy đơn: hoàn kho ngay (không phụ thuộc PocketBase hook)
   if (status === "cancelled" && Array.isArray(before.items) && before.items.length > 0) {
@@ -431,6 +427,8 @@ export async function updateOrderStatus(id: string, status: OrderFlowStatus) {
   } catch {
     // Không chặn đổi trạng thái khi chưa có collection lịch sử
   }
+
+  await handleVipSpendOnOrderStatusChange(before, status, id);
 }
 
 export async function adjustProductStock(
@@ -688,6 +686,369 @@ export async function updateAccount(id: string, data: SaveAccountInput) {
 
 export async function deleteAccount(id: string) {
   await pb.collection("users").delete(id);
+}
+
+export interface SeedAdminDemoResult {
+  createdAccounts: number;
+  createdProducts: number;
+  createdOrders: number;
+  createdStatusHistory: number;
+  createdInventoryHistory: number;
+}
+
+type DemoAccountSpec = SaveAccountInput & { email: string };
+
+type DemoOrderSpec = {
+  orderCode: string;
+  userEmail: string;
+  customerName: string;
+  phone: string;
+  address: string;
+  note?: string;
+  status: OrderFlowStatus;
+  items: Array<{ slug: string; size: string; quantity: number }>;
+};
+
+const DEMO_ACCOUNT_PASSWORD = "Sportkick123";
+const DEMO_IMPORT_NOTE = "seed-demo:initial-stock-import";
+const DEMO_ACCOUNTS: DemoAccountSpec[] = [
+  {
+    name: "SPORTKICK Admin Demo",
+    email: "admin.demo@sportkick.local",
+    role: "admin",
+    phone: "0901000001",
+    address: "Hà Nội",
+    password: DEMO_ACCOUNT_PASSWORD,
+    passwordConfirm: DEMO_ACCOUNT_PASSWORD,
+  },
+  {
+    name: "Nguyễn Minh Khôi",
+    email: "khoi.demo@sportkick.local",
+    role: "user",
+    phone: "0901000002",
+    address: "Quận 1, TP.HCM",
+    password: DEMO_ACCOUNT_PASSWORD,
+    passwordConfirm: DEMO_ACCOUNT_PASSWORD,
+  },
+  {
+    name: "Trần Hải Anh",
+    email: "haianh.demo@sportkick.local",
+    role: "user",
+    phone: "0901000003",
+    address: "Cầu Giấy, Hà Nội",
+    password: DEMO_ACCOUNT_PASSWORD,
+    passwordConfirm: DEMO_ACCOUNT_PASSWORD,
+  },
+];
+
+const DEMO_ORDERS: DemoOrderSpec[] = [
+  {
+    orderCode: "SEED-SK-001",
+    userEmail: "khoi.demo@sportkick.local",
+    customerName: "Nguyễn Minh Khôi",
+    phone: "0901000002",
+    address: "Quận 1, TP.HCM",
+    note: "Seed demo - chờ xác nhận",
+    status: "pending",
+    items: [{ slug: "nike-phantom-gx-elite-fg", size: "42", quantity: 1 }],
+  },
+  {
+    orderCode: "SEED-SK-002",
+    userEmail: "khoi.demo@sportkick.local",
+    customerName: "Nguyễn Minh Khôi",
+    phone: "0901000002",
+    address: "Quận 1, TP.HCM",
+    note: "Seed demo - đang xử lý",
+    status: "processing",
+    items: [{ slug: "ao-argentina-2024-san-nha", size: "M", quantity: 2 }],
+  },
+  {
+    orderCode: "SEED-SK-003",
+    userEmail: "haianh.demo@sportkick.local",
+    customerName: "Trần Hải Anh",
+    phone: "0901000003",
+    address: "Cầu Giấy, Hà Nội",
+    note: "Seed demo - đang giao",
+    status: "shipping",
+    items: [{ slug: "nike-flight-ball", size: "Free size", quantity: 1 }],
+  },
+  {
+    orderCode: "SEED-SK-004",
+    userEmail: "haianh.demo@sportkick.local",
+    customerName: "Trần Hải Anh",
+    phone: "0901000003",
+    address: "Cầu Giấy, Hà Nội",
+    note: "Seed demo - giao thành công",
+    status: "completed",
+    items: [
+      { slug: "ao-barcelona-2025-san-nha", size: "L", quantity: 1 },
+      { slug: "nike-squad-socks-3-pack", size: "M", quantity: 1 },
+    ],
+  },
+  {
+    orderCode: "SEED-SK-005",
+    userEmail: "khoi.demo@sportkick.local",
+    customerName: "Nguyễn Minh Khôi",
+    phone: "0901000002",
+    address: "Quận 1, TP.HCM",
+    note: "Seed demo - khách đổi ý, đã hoàn kho",
+    status: "cancelled",
+    items: [{ slug: "puma-future-ultimate-ag", size: "41", quantity: 1 }],
+  },
+];
+
+function orderTrailForStatus(status: OrderFlowStatus): OrderFlowStatus[] {
+  switch (status) {
+    case "processing":
+      return ["pending", "processing"];
+    case "shipping":
+      return ["pending", "processing", "shipping"];
+    case "completed":
+      return ["pending", "processing", "shipping", "completed"];
+    case "cancelled":
+      return ["pending", "cancelled"];
+    default:
+      return ["pending"];
+  }
+}
+
+function firstUsableSize(product: PbProduct, preferred: string) {
+  if (product.sizes.includes(preferred)) return preferred;
+  return product.sizes[0] ?? preferred;
+}
+
+async function createInventoryHistoryRecord(payload: Record<string, unknown>) {
+  try {
+    await pb.collection("inventory_history").create(payload);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function createStatusHistoryRecord(params: {
+  orderId: string;
+  orderCode: string;
+  fromStatus?: OrderStatus;
+  toStatus: OrderFlowStatus;
+}) {
+  try {
+    await createOrderStatusHistory(params);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function createSeedOrderRecord(payload: Record<string, unknown>) {
+  try {
+    return await pb.collection("orders").create(payload);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message.includes("stock_deducted") || error.message.includes("Failed to load the submitted data"))
+    ) {
+      const { stock_deducted: _ignored, ...fallbackPayload } = payload;
+      return pb.collection("orders").create(fallbackPayload);
+    }
+    throw error;
+  }
+}
+
+async function updateSeedProductStock(params: {
+  product: PbProduct;
+  size: string;
+  delta: number;
+  reason: InventoryHistoryReason;
+  note: string;
+  orderId?: string;
+  orderCode?: string;
+}) {
+  const size = params.size.trim();
+  const current = Number(params.product.stockBySize[size] ?? 0);
+  const next =
+    params.delta >= 0
+      ? applyManualStockDelta(current, params.delta)
+      : applyManualStockDelta(current, params.delta);
+  if (current === next) {
+    return { product: params.product, historyCreated: 0 };
+  }
+
+  const nextStockBySize = {
+    ...params.product.stockBySize,
+    [size]: next,
+  };
+
+  const saved = await saveProduct(
+    {
+      ...params.product,
+      stockBySize: nextStockBySize,
+      stock: totalStockAmount(nextStockBySize) ?? 0,
+    },
+    params.product.id,
+  );
+
+  const created = await createInventoryHistoryRecord({
+    product_id: params.product.id,
+    product_slug: params.product.slug,
+    product_name: params.product.name,
+    order_id: params.orderId ?? "",
+    order_code: params.orderCode ?? "",
+    size,
+    quantity: Math.abs(params.delta),
+    direction: params.delta >= 0 ? "in" : "out",
+    reason: params.reason,
+    stock_before: current,
+    stock_after: next,
+    actor_user_id: getCurrentInventoryActor().userId ?? "",
+    actor_name: getCurrentInventoryActor().name,
+    actor_email: getCurrentInventoryActor().email ?? "",
+    note: params.note,
+  });
+
+  return { product: saved, historyCreated: created ? 1 : 0 };
+}
+
+export async function seedAdminDemoData(): Promise<SeedAdminDemoResult> {
+  let createdAccounts = 0;
+  let createdProducts = 0;
+  let createdOrders = 0;
+  let createdStatusHistory = 0;
+  let createdInventoryHistory = 0;
+
+  const existingAccounts = await fetchAllAccounts().catch(() => []);
+  const accountByEmail = new Map(existingAccounts.map((account) => [account.email.toLowerCase(), account]));
+
+  for (const account of DEMO_ACCOUNTS) {
+    if (accountByEmail.has(account.email.toLowerCase())) continue;
+    await createAccount(account);
+    createdAccounts++;
+  }
+
+  createdProducts = await seedMockProducts();
+
+  let products = await fetchAllProducts();
+  const productBySlug = new Map(products.map((product) => [product.slug, product]));
+
+  try {
+    const existingImport = await pb.collection("inventory_history").getFirstListItem(
+      `note = "${DEMO_IMPORT_NOTE}"`,
+    );
+    if (!existingImport?.id) {
+      // no-op
+    }
+  } catch {
+    const importProduct = productBySlug.get("ao-argentina-2024-san-nha");
+    if (importProduct) {
+      const importSize = firstUsableSize(importProduct, "M");
+      const importResult = await updateSeedProductStock({
+        product: importProduct,
+        size: importSize,
+        delta: 6,
+        reason: "stock_import",
+        note: DEMO_IMPORT_NOTE,
+      });
+      productBySlug.set(importResult.product.slug, importResult.product);
+      createdInventoryHistory += importResult.historyCreated;
+    }
+  }
+
+  const refreshedAccounts = await fetchAllAccounts().catch(() => []);
+  const userIdByEmail = new Map(
+    refreshedAccounts.map((account) => [account.email.toLowerCase(), account.id]),
+  );
+
+  const existingOrders = await fetchAllOrders().catch(() => ({ orders: [], duplicateCount: 0 }));
+  const existingCodes = new Set(existingOrders.orders.map((order) => order.orderCode));
+
+  for (const demoOrder of DEMO_ORDERS) {
+    if (existingCodes.has(demoOrder.orderCode)) continue;
+
+    const builtItems = demoOrder.items.map((item) => {
+      const product = productBySlug.get(item.slug);
+      if (!product) {
+        throw new Error(`Thiếu sản phẩm mẫu ${item.slug}. Hãy seed products trước.`);
+      }
+      const size = firstUsableSize(product, item.size);
+      const price = product.sale_price ?? product.price;
+      return {
+        productId: product.id,
+        slug: product.slug,
+        name: product.name,
+        image: product.images[0] ?? "",
+        size,
+        price,
+        quantity: item.quantity,
+      };
+    });
+
+    const totalPrice = builtItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const record = await createSeedOrderRecord({
+      order_code: demoOrder.orderCode,
+      customer_name: demoOrder.customerName,
+      phone: demoOrder.phone,
+      address: demoOrder.address,
+      note: demoOrder.note ?? "",
+      items: builtItems,
+      total_price: totalPrice,
+      status: orderStatusToPb(demoOrder.status),
+      user_id: userIdByEmail.get(demoOrder.userEmail.toLowerCase()) ?? "",
+      stock_deducted: demoOrder.status === "cancelled" ? false : true,
+    });
+    createdOrders++;
+
+    const trail = orderTrailForStatus(demoOrder.status);
+    for (let index = 0; index < trail.length; index++) {
+      const toStatus = trail[index];
+      const fromStatus = index === 0 ? undefined : (trail[index - 1] as OrderStatus);
+      const created = await createStatusHistoryRecord({
+        orderId: record.id,
+        orderCode: demoOrder.orderCode,
+        fromStatus,
+        toStatus,
+      });
+      if (created) createdStatusHistory++;
+    }
+
+    for (const item of builtItems) {
+      const product = productBySlug.get(item.slug);
+      if (!product) continue;
+
+      const deductResult = await updateSeedProductStock({
+        product,
+        size: item.size,
+        delta: -item.quantity,
+        reason: "order_deduct",
+        note: `seed-demo:${demoOrder.orderCode}:deduct`,
+        orderId: record.id,
+        orderCode: demoOrder.orderCode,
+      });
+      productBySlug.set(deductResult.product.slug, deductResult.product);
+      createdInventoryHistory += deductResult.historyCreated;
+
+      if (demoOrder.status === "cancelled") {
+        const restoreResult = await updateSeedProductStock({
+          product: deductResult.product,
+          size: item.size,
+          delta: item.quantity,
+          reason: "order_cancel_restore",
+          note: `seed-demo:${demoOrder.orderCode}:restore`,
+          orderId: record.id,
+          orderCode: demoOrder.orderCode,
+        });
+        productBySlug.set(restoreResult.product.slug, restoreResult.product);
+        createdInventoryHistory += restoreResult.historyCreated;
+      }
+    }
+  }
+
+  return {
+    createdAccounts,
+    createdProducts,
+    createdOrders,
+    createdStatusHistory,
+    createdInventoryHistory,
+  };
 }
 
 export function formatRevenue(amount: number) {

@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { OrderStatusTimeline } from "@/components/admin/OrderStatusTimeline";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { requestApplyOrderStock } from "@/lib/apply-order-stock";
 import { fetchOrderDetail, isAdminUser } from "@/lib/admin";
 import { orderStatusLabel } from "@/lib/orders";
 import { formatPrice } from "@/lib/format";
+import { paymentMethodBadgeClass, paymentMethodLabel } from "@/lib/payment-methods";
+import { getTierLabel } from "@/lib/vip/tiers";
 import pb, { pbErrorMessage, refreshAuth } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 import type { AdminOrderDetail, Order } from "@/lib/types";
@@ -187,6 +189,17 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
           {orderStatusLabel(order.status)}
         </Badge>
         <div className="flex flex-wrap gap-2">
+          {order.userId && (
+            <Link
+              href={`/admin?tab=support&userId=${order.userId}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "rounded-full border-sky-500/30 bg-sky-500/10 text-sky-100",
+              )}
+            >
+              Nhắn khách
+            </Link>
+          )}
           {order.status !== "cancelled" && (
             <Button
               type="button"
@@ -239,9 +252,44 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
               <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">
                 Tổng tiền
               </p>
+              {order.subtotal != null && order.subtotal !== order.total && (
+                <p className="mt-2 text-sm text-zinc-400 tabular-nums">
+                  Tạm tính {formatPrice(order.subtotal)}
+                </p>
+              )}
+              {order.vipDiscountAmount != null && order.vipDiscountAmount > 0 && (
+                <p className="mt-1 text-sm text-amber-300 tabular-nums">
+                  Giảm VIP {getTierLabel(order.vipTierApplied ?? "none")} (
+                  {order.vipDiscountPercent}%): -{formatPrice(order.vipDiscountAmount)}
+                </p>
+              )}
+              {order.promoDiscountAmount != null && order.promoDiscountAmount > 0 && (
+                <p className="mt-1 text-sm text-primary tabular-nums">
+                  Mã {order.promoCode} ({order.promoDiscountPercent}%): -
+                  {formatPrice(order.promoDiscountAmount)}
+                </p>
+              )}
               <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-zinc-100">
                 {formatPrice(order.total)}
               </p>
+            </div>
+            <div className="rounded-2xl border border-white/8 bg-black/20 px-4 py-4">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+                Thanh toán
+              </p>
+              {order.paymentMethod ? (
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "mt-2 rounded-full px-3 py-1",
+                    paymentMethodBadgeClass(order.paymentMethod),
+                  )}
+                >
+                  {paymentMethodLabel(order.paymentMethod)}
+                </Badge>
+              ) : (
+                <p className="mt-2 text-sm text-zinc-500">Chưa ghi (đơn cũ)</p>
+              )}
             </div>
             <div className="rounded-2xl border border-white/8 bg-black/20 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">

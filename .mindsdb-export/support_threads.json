@@ -1,0 +1,30 @@
+[
+  {
+    "collectionId": "pbc_3170359475",
+    "collectionName": "support_threads",
+    "customer_email": "phong93055@gmail.com",
+    "customer_name": "",
+    "escalated_at": "",
+    "escalated_to_human": false,
+    "id": "1nuzpf6zf7002da",
+    "last_message_at": "",
+    "last_message_preview": "",
+    "unread_by_admin": 0,
+    "unread_by_customer": 0,
+    "user_id": "3zyej7c6j16u6jk"
+  },
+  {
+    "collectionId": "pbc_3170359475",
+    "collectionName": "support_threads",
+    "customer_email": "haha@gmail.com",
+    "customer_name": "Nguyễn Vũ Phong",
+    "escalated_at": "",
+    "escalated_to_human": false,
+    "id": "kcso0xprcew9me9",
+    "last_message_at": "",
+    "last_message_preview": "",
+    "unread_by_admin": 0,
+    "unread_by_customer": 0,
+    "user_id": "wefttvd11p1yy3f"
+  }
+]

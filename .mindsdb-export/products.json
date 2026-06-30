@@ -1,0 +1,627 @@
+[
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.669Z",
+    "description": "Giày tốc độ nhẹ nhất dòng Mercurial, phù hợp cầu thủ chạy cánh.",
+    "id": "167q0opfs1yvm0s",
+    "image_urls": null,
+    "images": "",
+    "name": "Giày Nike Mercurial Vapor 16 FG",
+    "price": 3890000,
+    "sale_price": 0,
+    "slug": "nike-mercurial-vapor-16-fg",
+    "stock": 78,
+    "stock_by_size": {
+      "38": 10,
+      "39": 10,
+      "40": 10,
+      "41": 10,
+      "42": 10,
+      "43": 10,
+      "44": 8,
+      "45": 10
+    },
+    "updated": "2026-06-26 02:52:56.749Z"
+  },
+  {
+    "brand": "",
+    "category": "ao-dau",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-25 08:56:26.284Z",
+    "description": "",
+    "id": "2u2l6m8vdx2hsfe",
+    "image_urls": [
+      "https://kiwisport.vn/wp-content/uploads/2025/03/ao-bong-da-tuyen-morocco-world-cup-2026-mau-trang.jpg"
+    ],
+    "images": "",
+    "name": "Áo marco",
+    "price": 1111111,
+    "sale_price": 988889,
+    "slug": "marco-2026",
+    "stock": 4,
+    "stock_by_size": {
+      "L": 1,
+      "M": 1,
+      "S": 1,
+      "XL": 0,
+      "XXL": 1
+    },
+    "updated": "2026-06-26 04:08:39.949Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.663Z",
+    "description": "Giày sân nhân tạo với vùng tiếp xúc bóng được tối ưu cho kiểm soát.",
+    "id": "7lqdudwslc0fqv3",
+    "image_urls": null,
+    "images": "",
+    "name": "Giày Adidas Predator Accuracy.3 TF",
+    "price": 2290000,
+    "sale_price": 0,
+    "slug": "adidas-predator-accuracy-tf",
+    "stock": 8,
+    "stock_by_size": {
+      "38": 1,
+      "39": 1,
+      "40": 1,
+      "41": 1,
+      "42": 1,
+      "43": 1,
+      "44": 1,
+      "45": 1
+    },
+    "updated": "2026-06-25 02:40:44.560Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.689Z",
+    "description": "Bóng thi đấu chính thức Premier League, công nghệ Aerowsculpt.",
+    "id": "b5zbfdwrk54qce2",
+    "image_urls": null,
+    "images": "",
+    "name": "Bóng Nike Flight",
+    "price": 1590000,
+    "sale_price": 0,
+    "slug": "nike-flight-ball",
+    "stock": 10,
+    "stock_by_size": {
+      "Free size": 10
+    },
+    "updated": "2026-06-25 02:40:44.530Z"
+  },
+  {
+    "brand": "",
+    "category": "giay-da-banh",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-25 09:45:38.893Z",
+    "description": "",
+    "id": "dejydcxlftnzizm",
+    "image_urls": [
+      "https://kiwisport.vn/wp-content/uploads/2022/07/giay-bong-da-pan-patriot-evo-mau-xanh-ngoc-sieu-dep.jpg",
+      "https://wallpapercave.com/wp/wp15010587.webp"
+    ],
+    "images": "",
+    "name": "Áo CAHN",
+    "price": 111111,
+    "sale_price": 98889,
+    "slug": "CAHN-2026",
+    "stock": 35,
+    "stock_by_size": {
+      "L": 3,
+      "M": 3,
+      "S": 13,
+      "XL": 3,
+      "XXL": 13
+    },
+    "updated": "2026-06-26 03:36:44.156Z"
+  },
+  {
+    "brand": "",
+    "category": "ao-dau",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-25 08:33:39.987Z",
+    "description": "",
+    "id": "dhakdtnxazasm77",
+    "image_urls": [
+      "https://kiwisport.vn/wp-content/uploads/2025/05/bo-ao-bong-da-tuyen-My-mau-xanh-den-world-cup-2026.jpg"
+    ],
+    "images": "",
+    "name": "Áo Mỹ",
+    "price": 1000000,
+    "sale_price": 0,
+    "slug": "my-2026",
+    "stock": 23,
+    "stock_by_size": {
+      "L": 1,
+      "M": 10,
+      "S": 11,
+      "XL": 0,
+      "XXL": 1
+    },
+    "updated": "2026-06-26 02:28:56.988Z"
+  },
+  {
+    "brand": "",
+    "category": "ao-dau",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.687Z",
+    "description": "Áo đỏ truyền thống ĐTQG Việt Nam, thiết kế lấy cảm hứng sao vàng.",
+    "id": "e16zlttmorqd9dr",
+    "image_urls": [
+      "https://kiwisport.vn/wp-content/uploads/2021/01/bo-quan-ao-thu-mon-tuyen-viet-nam-2021-mau-vang-rat-dep.jpg"
+    ],
+    "images": "",
+    "name": "Áo đấu Việt Nam 2025 Sân nhà",
+    "price": 690000,
+    "sale_price": 0,
+    "slug": "ao-viet-nam-2025-san-nha",
+    "stock": 46,
+    "stock_by_size": {
+      "L": 10,
+      "M": 10,
+      "S": 10,
+      "XL": 10,
+      "XXL": 6
+    },
+    "updated": "2026-06-26 09:48:30.720Z"
+  },
+  {
+    "brand": "",
+    "category": "ao-dau",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-25 08:23:20.288Z",
+    "description": "",
+    "id": "eutsquekuedah02",
+    "image_urls": [
+      "https://dothethao.net.vn/wp-content/uploads/2020/05/ao-tuyen-brazil-2020-phien-ban-fan-3.jpg"
+    ],
+    "images": "",
+    "name": "Áo brazil",
+    "price": 200000,
+    "sale_price": 0,
+    "slug": "ao_brazil_2026",
+    "stock": 26,
+    "stock_by_size": {
+      "L": 11,
+      "M": 1,
+      "S": 2,
+      "XL": 11,
+      "XXL": 1
+    },
+    "updated": "2026-06-25 08:23:20.288Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.702Z",
+    "description": "Ống đồng nhẹ với lớp đệm EVA, túi giữ chắc chắn.",
+    "id": "gbnyb7t0ydtaukg",
+    "image_urls": [],
+    "images": "",
+    "name": "Băng ống đồng Adidas",
+    "price": 390000,
+    "sale_price": 0,
+    "slug": "adidas-shin-guards",
+    "stock": 39,
+    "stock_by_size": {
+      "L": 13,
+      "M": 13,
+      "S": 13
+    },
+    "updated": "2026-06-26 01:30:38.464Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.667Z",
+    "description": "Thiết kế FUZIONFIT360 ôm chân, đế AG cho sân cỏ nhân tạo dài.",
+    "id": "gx3obll8i69waj1",
+    "image_urls": null,
+    "images": "",
+    "name": "Giày Puma Future Ultimate AG",
+    "price": 3190000,
+    "sale_price": 0,
+    "slug": "puma-future-ultimate-ag",
+    "stock": 64,
+    "stock_by_size": {
+      "38": 8,
+      "39": 8,
+      "40": 8,
+      "41": 8,
+      "42": 8,
+      "43": 8,
+      "44": 8,
+      "45": 8
+    },
+    "updated": "2026-06-25 02:40:44.556Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.660Z",
+    "description": "Giày đá banh cao cấp với công nghệ Gripknit và đế FG cho sân cỏ tự nhiên.",
+    "id": "hobkxtjw9kexclb",
+    "image_urls": null,
+    "images": "",
+    "name": "Giày Nike Phantom GX Elite FG",
+    "price": 4290000,
+    "sale_price": 0,
+    "slug": "nike-phantom-gx-elite-fg",
+    "stock": 82,
+    "stock_by_size": {
+      "38": 12,
+      "39": 12,
+      "40": 12,
+      "41": 11,
+      "42": 11,
+      "43": 0,
+      "44": 12,
+      "45": 12
+    },
+    "updated": "2026-06-26 02:28:56.966Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.712Z",
+    "description": "Phiên bản trẻ em của Phantom GX, hỗ trợ phát triển kỹ thuật.",
+    "id": "i1ir4bjmfvh1bpw",
+    "image_urls": null,
+    "images": "",
+    "name": "Giày Nike Jr Phantom GX FG Trẻ em",
+    "price": 1590000,
+    "sale_price": 0,
+    "slug": "nike-jr-phantom-gx-fg",
+    "stock": 70,
+    "stock_by_size": {
+      "32": 10,
+      "33": 10,
+      "34": 10,
+      "35": 10,
+      "36": 10,
+      "37": 10,
+      "38": 10
+    },
+    "updated": "2026-06-25 02:40:44.498Z"
+  },
+  {
+    "brand": "",
+    "category": "ao-dau",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-25 02:48:48.169Z",
+    "description": "",
+    "id": "iffh1tfw9451sp9",
+    "image_urls": [
+      "https://www.jordan1.vn/wp-content/uploads/2024/03/Ao-Juventus-2324-Home-Jersey-Black-White-HR8256-6-768x710-1.png"
+    ],
+    "images": "",
+    "name": "Áo juventus",
+    "price": 1000000,
+    "sale_price": 900000,
+    "slug": "ao-juventus-2026",
+    "stock": 73,
+    "stock_by_size": {
+      "L": 0,
+      "M": 0,
+      "S": 67,
+      "XL": 0,
+      "XXL": 6
+    },
+    "updated": "2026-06-25 09:50:12.255Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.715Z",
+    "description": "Giày Messi F50 phiên bản nhí, nhẹ và linh hoạt.",
+    "id": "km9txx7awgomrz3",
+    "image_urls": [
+      "https://tse2.mm.bing.net/th/id/OIP.LTp_5ykVYnJNE0jNjDX-kAHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"
+    ],
+    "images": "",
+    "name": "Giày Adidas Jr Messi F50 FG",
+    "price": 1390000,
+    "sale_price": 0,
+    "slug": "adidas-jr-messi-f50",
+    "stock": 59,
+    "stock_by_size": {
+      "32": 10,
+      "33": 10,
+      "34": 10,
+      "35": 10,
+      "36": 9,
+      "37": 10
+    },
+    "updated": "2026-06-25 07:44:33.893Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.709Z",
+    "description": "Găng tay latex 4mm, grip mạnh trên mọi điều kiện thời tiết.",
+    "id": "mh6ge4mpgwgvrs1",
+    "image_urls": null,
+    "images": "",
+    "name": "Găng tay thủ môn Puma Ultra Grip",
+    "price": 790000,
+    "sale_price": 0,
+    "slug": "puma-ultra-grip-gloves",
+    "stock": 40,
+    "stock_by_size": {
+      "7": 10,
+      "8": 10,
+      "9": 10,
+      "10": 10
+    },
+    "updated": "2026-06-25 02:40:44.502Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.681Z",
+    "description": "Áo tập luyện CLB Real Madrid mùa giải mới, thoáng khí AEROREADY.",
+    "id": "pnspg0yqf1l9ka2",
+    "image_urls": [
+      "https://th.bing.com/th/id/OIP.6iXFkzCIsysDBenXezshsAHaHa?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3"
+    ],
+    "images": "",
+    "name": "Áo Real Madrid 2025 Training",
+    "price": 990000,
+    "sale_price": 0,
+    "slug": "ao-real-madrid-2025-training",
+    "stock": 49,
+    "stock_by_size": {
+      "L": 10,
+      "M": 10,
+      "S": 10,
+      "XL": 9,
+      "XXL": 10
+    },
+    "updated": "2026-06-26 04:28:11.167Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.684Z",
+    "description": "Áo sân khách MU phong cách retro, logo 3 sọc Adidas.",
+    "id": "t2j0928wks3v0j5",
+    "image_urls": [
+      "https://tse1.mm.bing.net/th/id/OIP.oc3tuLioaBbLqi1GTzZG-QHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"
+    ],
+    "images": "",
+    "name": "Áo Manchester United 2025 Sân khách",
+    "price": 1290000,
+    "sale_price": 0,
+    "slug": "ao-mu-2025-san-khach",
+    "stock": 45,
+    "stock_by_size": {
+      "L": 10,
+      "M": 10,
+      "S": 10,
+      "XL": 5,
+      "XXL": 10
+    },
+    "updated": "2026-06-26 02:02:44.639Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.700Z",
+    "description": "Tất đá banh Dri-FIT, gói 3 đôi, thoáng khí và co giãn.",
+    "id": "ta4oo6g9iw01k68",
+    "image_urls": null,
+    "images": "",
+    "name": "Tất Nike Squad 3 Đôi",
+    "price": 290000,
+    "sale_price": 0,
+    "slug": "nike-squad-socks-3-pack",
+    "stock": 30,
+    "stock_by_size": {
+      "L": 10,
+      "M": 10,
+      "S": 10
+    },
+    "updated": "2026-06-25 02:40:44.516Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.674Z",
+    "description": "Da kangaroo cao cấp, cảm giác bóng truyền thống Nhật Bản.",
+    "id": "uk65jw1lqbox8co",
+    "image_urls": null,
+    "images": "",
+    "name": "Giày Mizuno Morelia Neo IV FG",
+    "price": 4590000,
+    "sale_price": 0,
+    "slug": "mizuno-morelia-neo-iv-fg",
+    "stock": 80,
+    "stock_by_size": {
+      "38": 10,
+      "39": 10,
+      "40": 10,
+      "41": 10,
+      "42": 10,
+      "43": 10,
+      "44": 10,
+      "45": 10
+    },
+    "updated": "2026-06-25 02:40:44.549Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.721Z",
+    "description": "Áo sọc blaugrana truyền thống, logo Spotify sponsor.",
+    "id": "vci6vf651qo1d6g",
+    "image_urls": [
+      "https://th.bing.com/th/id/OIP.QaOqezmnan3MlTuZGOrlQQHaGi?o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3"
+    ],
+    "images": "",
+    "name": "Áo Barcelona 2025 Sân nhà",
+    "price": 1290000,
+    "sale_price": 1122300,
+    "slug": "ao-barcelona-2025-san-nha",
+    "stock": 46,
+    "stock_by_size": {
+      "L": 10,
+      "M": 10,
+      "S": 9,
+      "XL": 10,
+      "XXL": 7
+    },
+    "updated": "2026-06-26 02:51:46.657Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.696Z",
+    "description": "Bóng futsal chính thức, độ nảy ổn định cho sân trong nhà.",
+    "id": "w10yplvtt6w85ld",
+    "image_urls": null,
+    "images": "",
+    "name": "Bóng Futsal Mikasa FFXT50",
+    "price": 890000,
+    "sale_price": 0,
+    "slug": "mikasa-futsal-ffxt50",
+    "stock": 10,
+    "stock_by_size": {
+      "Free size": 10
+    },
+    "updated": "2026-06-25 02:40:44.520Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.706Z",
+    "description": "Balo thể thao 24L, ngăn riêng đựng giày và bóng.",
+    "id": "wjs45ldln9zz4vt",
+    "image_urls": null,
+    "images": "",
+    "name": "Balo Nike Academy",
+    "price": 890000,
+    "sale_price": 0,
+    "slug": "nike-academy-backpack",
+    "stock": 10,
+    "stock_by_size": {
+      "Free size": 10
+    },
+    "updated": "2026-06-25 02:40:44.507Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.678Z",
+    "description": "Áo đấu chính thức đội tuyển Argentina, sọc xanh trắng iconic.",
+    "id": "y3wpzpn4zzcjvt2",
+    "image_urls": [
+      "https://down-th.img.susercontent.com/file/th-11134207-7r98r-lv7a1uuj581fb7"
+    ],
+    "images": "",
+    "name": "Áo đấu Argentina 2024 Sân nhà",
+    "price": 1190000,
+    "sale_price": 0,
+    "slug": "ao-argentina-2024-san-nha",
+    "stock": 50,
+    "stock_by_size": {
+      "L": 10,
+      "M": 10,
+      "S": 10,
+      "XL": 10,
+      "XXL": 10
+    },
+    "updated": "2026-06-25 03:57:48.396Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.717Z",
+    "description": "Giày tấn công với upper Hypoknit siêu mỏng.",
+    "id": "yf3p19cfggmzfjp",
+    "image_urls": [
+      "https://tse4.mm.bing.net/th/id/OIP.KKJIYqIzoAgwi2zT7j4C-gHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"
+    ],
+    "images": "",
+    "name": "Giày New Balance Furon v7 FG",
+    "price": 2790000,
+    "sale_price": 0,
+    "slug": "new-balance-furon-v7-fg",
+    "stock": 80,
+    "stock_by_size": {
+      "38": 10,
+      "39": 10,
+      "40": 10,
+      "41": 10,
+      "42": 10,
+      "43": 10,
+      "44": 10,
+      "45": 10
+    },
+    "updated": "2026-06-25 03:55:12.106Z"
+  },
+  {
+    "brand": "",
+    "category": "",
+    "collectionId": "pbc_4092854851",
+    "collectionName": "products",
+    "created": "2026-06-24 07:03:50.693Z",
+    "description": "Bóng thi đấu cao cấp, thiết kế lấy cảm hứng World Cup.",
+    "id": "z5oxgv7y1rnw4ag",
+    "image_urls": null,
+    "images": "",
+    "name": "Bóng Adidas Al Rihla Pro",
+    "price": 1890000,
+    "sale_price": 0,
+    "slug": "adidas-al-rihla-pro",
+    "stock": 10,
+    "stock_by_size": {
+      "Free size": 10
+    },
+    "updated": "2026-06-25 02:40:44.525Z"
+  }
+]

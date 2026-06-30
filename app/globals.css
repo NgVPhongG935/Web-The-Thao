@@ -89,24 +89,24 @@
 }
 
 .dark {
-  --background: oklch(0.13 0.012 145);
-  --foreground: oklch(0.96 0.006 95);
-  --card: oklch(0.17 0.014 145);
-  --card-foreground: oklch(0.96 0.006 95);
-  --popover: oklch(0.17 0.014 145);
-  --popover-foreground: oklch(0.96 0.006 95);
-  --primary: oklch(0.62 0.14 145);
-  --primary-foreground: oklch(0.12 0.02 145);
-  --secondary: oklch(0.2 0.012 145);
-  --secondary-foreground: oklch(0.92 0.006 95);
-  --muted: oklch(0.21 0.012 145);
-  --muted-foreground: oklch(0.68 0.02 95);
-  --accent: oklch(0.23 0.014 145);
-  --accent-foreground: oklch(0.94 0.006 95);
-  --destructive: oklch(0.62 0.18 25);
-  --border: oklch(0.28 0.014 145);
-  --input: oklch(0.24 0.012 145);
-  --ring: oklch(0.62 0.14 145);
+  --background: oklch(0.11 0.014 145);
+  --foreground: oklch(0.98 0.004 95);
+  --card: oklch(0.15 0.014 145);
+  --card-foreground: oklch(0.98 0.004 95);
+  --popover: oklch(0.15 0.014 145);
+  --popover-foreground: oklch(0.98 0.004 95);
+  --primary: oklch(0.65 0.15 145);
+  --primary-foreground: oklch(0.1 0.02 145);
+  --secondary: oklch(0.19 0.012 145);
+  --secondary-foreground: oklch(0.94 0.006 95);
+  --muted: oklch(0.2 0.012 145);
+  --muted-foreground: oklch(0.76 0.018 95);
+  --accent: oklch(0.22 0.014 145);
+  --accent-foreground: oklch(0.96 0.006 95);
+  --destructive: oklch(0.65 0.19 25);
+  --border: oklch(0.32 0.014 145);
+  --input: oklch(0.22 0.012 145);
+  --ring: oklch(0.65 0.15 145);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -123,6 +123,24 @@
   --surface-elevated: oklch(0.2 0.016 145);
   --sale: oklch(0.68 0.16 25);
   --pitch-glow: oklch(0.62 0.14 145 / 0.4);
+}
+
+@layer base {
+  .admin-native-select,
+  .dark select {
+    color-scheme: dark;
+  }
+
+  .admin-native-select option,
+  .dark select option {
+    background-color: #18181b;
+    color: #fafafa;
+  }
+
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: oklch(0.62 0.015 95);
+  }
 }
 
 @layer utilities {
@@ -183,6 +201,15 @@
   .accent-bar {
     @apply mx-auto mt-4 h-0.5 w-12 rounded-full bg-primary/80;
   }
+  .price-display {
+    @apply tabular-nums font-medium tracking-tight text-foreground;
+  }
+  .price-display-sale {
+    @apply tabular-nums font-semibold tracking-tight text-[var(--sale)];
+  }
+  .label-muted {
+    @apply text-[11px] uppercase tracking-wider text-muted-foreground;
+  }
 }
 
 @layer base {
@@ -190,7 +217,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground leading-relaxed;
+    @apply bg-background text-foreground leading-relaxed antialiased;
+    font-feature-settings: "tnum" 1, "lnum" 1;
   }
   html {
     @apply font-sans scroll-smooth;

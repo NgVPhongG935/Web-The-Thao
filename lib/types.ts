@@ -1,3 +1,5 @@
+import type { VipTier } from "@/lib/vip/tiers";
+
 export type CategorySlug =
   | "giay-da-banh"
   | "ao-dau"
@@ -48,6 +50,8 @@ export interface CartItem {
   size: string;
   price: number;
   quantity: number;
+  /** Giá gốc (price) — dùng tính VIP, bỏ qua sale_price */
+  basePrice?: number;
   /** Snapshot tồn kho size này lúc thêm giỏ */
   stock?: number;
 }
@@ -79,6 +83,17 @@ export interface Order {
   pbSynced?: boolean;
   /** true khi hệ thống đã trừ tồn kho cho đơn này */
   stockDeducted?: boolean;
+  /** Tổng trước giảm VIP */
+  subtotal?: number;
+  vipTierApplied?: VipTier;
+  vipDiscountPercent?: number;
+  vipDiscountAmount?: number;
+  promoCode?: string;
+  promoDiscountPercent?: number;
+  promoDiscountAmount?: number;
+  paymentMethod?: string;
+  /** Đơn đã cộng vào lifetime_spend */
+  spendCounted?: boolean;
 }
 
 export interface OrderStatusHistoryItem {

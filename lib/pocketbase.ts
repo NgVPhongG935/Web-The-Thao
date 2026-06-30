@@ -49,7 +49,7 @@ const PB_MESSAGES: Record<string, string> = {
   "The requested resource wasn't found.":
     "PocketBase từ chối cập nhật hồ sơ — vào collection users → API Rules → Update đặt: @request.auth.id = id. Thêm field phone (Text) và address (Text) nếu chưa có.",
   "Missing or invalid collection context.":
-    "Collection order_status_history chưa tồn tại trên PocketBase — tạo collection này hoặc cập nhật trạng thái sẽ bỏ qua ghi lịch sử.",
+    "Collection PocketBase chưa tồn tại. Chạy: node scripts/setup-orders-pocketbase.mjs, node scripts/setup-customer-pocketbase.mjs và node scripts/setup-support-pocketbase.mjs",
 };
 
 export function isPbAutoCancelled(err: unknown): boolean {

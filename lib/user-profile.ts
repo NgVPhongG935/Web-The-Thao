@@ -1,6 +1,9 @@
 import pb, { refreshAuth } from "@/lib/pocketbase";
 import { useCustomerProfileStore } from "@/lib/store/customer-profile";
+import { mapVipProfile } from "@/lib/vip/user";
 import type { RecordModel } from "pocketbase";
+
+import type { VipTier } from "@/lib/vip/tiers";
 
 export interface UserProfile {
   id: string;
@@ -9,6 +12,10 @@ export interface UserProfile {
   phone: string;
   address: string;
   role: string;
+  vipTier: VipTier;
+  lifetimeSpend: number;
+  vipLocked: boolean;
+  vipPercent: number;
 }
 
 export interface UpdateUserProfileResult {
@@ -42,6 +49,7 @@ function mergeWithLocalProfile(base: UserProfile): UserProfile {
 
 export function mapUserProfile(record: RecordModel | null): UserProfile | null {
   if (!record?.id) return null;
+  const vip = mapVipProfile(record);
   const base: UserProfile = {
     id: record.id,
     name: asTrimmedText(record.name) || "Khách hàng",
@@ -49,6 +57,10 @@ export function mapUserProfile(record: RecordModel | null): UserProfile | null {
     phone: normalizeProfilePhone(record.phone),
     address: asTrimmedText(record.address),
     role: asTrimmedText(record.role) || "user",
+    vipTier: vip.vipTier,
+    lifetimeSpend: vip.lifetimeSpend,
+    vipLocked: vip.vipLocked,
+    vipPercent: vip.vipPercent,
   };
   return mergeWithLocalProfile(base);
 }
@@ -59,9 +71,17 @@ export function getCurrentUserProfile(): UserProfile | null {
 }
 
 export async function loadCurrentUserProfile(): Promise<UserProfile | null> {
-  if (!pb.authStore.isValid) return null;
+  if (!pb.authStore.isValid || !pb.authStore.record?.id) return null;
+  const userId = pb.authStore.record.id as string;
   await refreshAuth();
-  return getCurrentUserProfile();
+  let record = pb.authStore.record;
+  try {
+    record = await pb.collection("users").getOne(userId);
+    pb.authStore.save(pb.authStore.token, record);
+  } catch {
+    // Dùng authStore nếu getOne thất bại
+  }
+  return mapUserProfile(record);
 }
 
 export async function updateUserProfile(data: {

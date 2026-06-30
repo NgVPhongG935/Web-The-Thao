@@ -4,16 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { fetchAllInventoryHistory } from "@/lib/admin";
+import { adminSelectRoundClassName } from "@/lib/admin/select-styles";
 import { pbErrorMessage } from "@/lib/pocketbase";
 import type { InventoryHistoryItem, InventoryHistoryReason } from "@/lib/types";
 
-const reasonLabel: Record<InventoryHistoryReason, string> = {
-  order_deduct: "Trừ kho do đơn hàng",
-  order_cancel_restore: "Hoàn kho do hủy đơn",
-  admin_manual_adjust: "Điều chỉnh thủ công",
+const reasonFilterOptions = {
   stock_import: "Nhập kho",
   stock_export: "Xuất kho",
-};
+} as const;
+
+type StockReasonFilter = keyof typeof reasonFilterOptions;
 
 function reasonBadgeClass(reason: InventoryHistoryReason) {
   switch (reason) {
@@ -21,10 +21,6 @@ function reasonBadgeClass(reason: InventoryHistoryReason) {
       return "border-emerald-500/30 bg-emerald-500/10 text-emerald-200";
     case "stock_export":
       return "border-amber-500/30 bg-amber-500/10 text-amber-200";
-    case "order_cancel_restore":
-      return "border-sky-500/30 bg-sky-500/10 text-sky-200";
-    case "order_deduct":
-      return "border-violet-500/30 bg-violet-500/10 text-violet-200";
     default:
       return "border-white/10 bg-white/[0.06] text-zinc-200";
   }
@@ -34,11 +30,13 @@ export function InventoryHistoryManager() {
   const [history, setHistory] = useState<InventoryHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [reasonFilter, setReasonFilter] = useState<"all" | InventoryHistoryReason>("all");
+  const [reasonFilter, setReasonFilter] = useState<"all" | StockReasonFilter>("all");
 
   useEffect(() => {
     fetchAllInventoryHistory()
-      .then(setHistory)
+      .then((items) => {
+        setHistory(items);
+      })
       .catch((err) => {
         const msg = pbErrorMessage(err);
         if (msg) toast.error(msg);
@@ -84,15 +82,13 @@ export function InventoryHistoryManager() {
 
       <div className="flex flex-wrap items-center gap-3">
         <select
-          className="h-10 rounded-full border border-white/10 bg-white/[0.04] px-3 text-sm text-zinc-100 [color-scheme:dark]"
+          className={adminSelectRoundClassName}
           value={reasonFilter}
-          onChange={(e) => setReasonFilter(e.target.value as "all" | InventoryHistoryReason)}
+          onChange={(e) => setReasonFilter(e.target.value as "all" | StockReasonFilter)}
         >
-          <option value="all" className="bg-zinc-950 text-zinc-100">
-            Tất cả biến động
-          </option>
-          {Object.entries(reasonLabel).map(([value, label]) => (
-            <option key={value} value={value} className="bg-zinc-950 text-zinc-100">
+          <option value="all">Tất cả biến động</option>
+          {Object.entries(reasonFilterOptions).map(([value, label]) => (
+            <option key={value} value={value}>
               {label}
             </option>
           ))}
@@ -158,7 +154,7 @@ export function InventoryHistoryManager() {
                         variant="outline"
                         className={`rounded-full px-3 py-1 ${reasonBadgeClass(entry.reason)}`}
                       >
-                        {reasonLabel[entry.reason]}
+                        {reasonFilterOptions[entry.reason as StockReasonFilter] ?? entry.reason}
                       </Badge>
                       <p className="text-xs text-zinc-400">
                         {entry.direction === "in" ? "+" : "-"}
@@ -184,7 +180,9 @@ export function InventoryHistoryManager() {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-xs text-zinc-500">
-                    {new Date(entry.createdAt).toLocaleString("vi-VN")}
+                    {entry.createdAt
+                      ? new Date(entry.createdAt).toLocaleString("vi-VN")
+                      : "—"}
                   </td>
                 </tr>
               ))}

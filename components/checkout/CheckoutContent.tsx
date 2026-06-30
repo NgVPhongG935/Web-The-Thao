@@ -135,6 +135,8 @@ export function CheckoutContent() {
     } catch (err) {
       if (isInsufficientStockError(err)) {
         toast.error(err.message);
+      } else if (err instanceof Error && err.message) {
+        toast.error(err.message);
       } else {
         toast.error("Không lưu được đơn hàng, vui lòng thử lại");
       }

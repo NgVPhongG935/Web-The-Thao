@@ -105,7 +105,8 @@ export function PromoCodeField({ applied, onApplied, className }: PromoCodeField
       </div>
       <p className="text-[11px] text-muted-foreground">
         Mã do admin gửi qua email — xem trong tab{" "}
-        <strong className="text-foreground">Ưu đãi</strong> tại tài khoản.
+        <strong className="text-foreground">Ưu đãi</strong> tại tài khoản. Mỗi mã chỉ dùng một
+        lần.
       </p>
     </div>
   );

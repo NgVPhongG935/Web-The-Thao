@@ -69,8 +69,8 @@ export async function validatePromoCode(code: string): Promise<{
 
 export async function redeemPromoCode(promoId: string): Promise<void> {
   const token = pb.authStore.token;
-  if (!token) return;
-  await fetch("/api/promo/redeem", {
+  if (!token) throw new Error("Vui lòng đăng nhập");
+  const res = await fetch("/api/promo/redeem", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -78,4 +78,8 @@ export async function redeemPromoCode(promoId: string): Promise<void> {
     },
     body: JSON.stringify({ promoId }),
   });
+  const data = (await res.json()) as { ok?: boolean; error?: string };
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error ?? "Không đánh dấu được mã đã dùng");
+  }
 }

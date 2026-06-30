@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAdminUserFromAuthHeader } from "@/lib/server/admin-auth";
+import { getCustomerUserFromAuthHeader } from "@/lib/server/support-auth";
 import { redeemPromoCodeServer } from "@/lib/server/promo";
 
 export async function POST(req: Request) {
-  const user = await getAdminUserFromAuthHeader(req);
+  const user = await getCustomerUserFromAuthHeader(req);
   if (!user) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
@@ -20,7 +20,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "missing promoId" }, { status: 400 });
   }
 
-  const result = await redeemPromoCodeServer(promoId);
+  const result = await redeemPromoCodeServer({
+    promoId,
+    userId: user.id,
+    email: user.email,
+  });
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 503 });
   }

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAdminUserFromAuthHeader } from "@/lib/server/admin-auth";
+import { getCustomerUserFromAuthHeader } from "@/lib/server/support-auth";
 import { validatePromoCodeServer } from "@/lib/server/promo";
 
 export async function POST(req: Request) {
-  const user = await getAdminUserFromAuthHeader(req);
+  const user = await getCustomerUserFromAuthHeader(req);
   if (!user) {
     return NextResponse.json({ ok: false, error: "Vui lòng đăng nhập" }, { status: 401 });
   }

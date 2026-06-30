@@ -5,7 +5,7 @@ import { useOrdersStore } from "@/lib/store/orders";
 import { getCurrentUserProfile } from "@/lib/user-profile";
 import { computeOrderPricing, type AppliedPromo } from "@/lib/promo/pricing";
 import type { PaymentMethodId } from "@/lib/payment-methods";
-import { redeemPromoCode } from "@/lib/promo/client";
+import { redeemPromoCode, validatePromoCode } from "@/lib/promo/client";
 import { mapVipProfile } from "@/lib/vip/user";
 import { isVipCustomerRecord } from "@/lib/vip/eligibility";
 import { mergeOrderLists, reconcileLocalOrdersWithRemote, fallbackOrderCode } from "@/lib/orders-merge";
@@ -273,10 +273,29 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
   const isVip = !!(userId && isVipCustomerRecord(pb.authStore.record));
   const vipTier = isVip ? mapVipProfile(pb.authStore.record!).vipTier : undefined;
 
+  let promo = input.promo ?? null;
+  if (promo) {
+    if (!userId) {
+      throw new Error("Vui lòng đăng nhập để dùng mã ưu đãi");
+    }
+    try {
+      const fresh = await validatePromoCode(promo.code);
+      promo = {
+        promoId: fresh.promoId,
+        code: fresh.code,
+        percent: fresh.percent,
+      };
+    } catch (err) {
+      throw new Error(
+        err instanceof Error ? err.message : "Mã ưu đãi không còn hợp lệ",
+      );
+    }
+  }
+
   const pricing = computeOrderPricing(itemsWithStock, {
     isVip,
     vipTier,
-    promo: input.promo ?? null,
+    promo,
   });
 
   const order: Order = {
@@ -327,8 +346,8 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
     const store = useOrdersStore.getState();
     if (savedRemote) {
       store.removeByOrderCodes([order.orderCode]);
-      if (input.promo?.promoId) {
-        void redeemPromoCode(input.promo.promoId);
+      if (promo?.promoId) {
+        await redeemPromoCode(promo.promoId);
       }
     } else if (typeof store.rememberMyOrder === "function") {
       store.rememberMyOrder({ ...order, userId, pbSynced: false });

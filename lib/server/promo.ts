@@ -1,5 +1,5 @@
 import PocketBase, { ClientResponseError } from "pocketbase";
-import { PB_URL, getAdminToken, pbAdminRequest } from "@/lib/server/pb-admin";
+import { PB_URL } from "@/lib/server/pb-admin";
 
 function normalizeEmail(raw: string): string {
   return raw.trim().toLowerCase();
@@ -115,21 +115,40 @@ export async function validatePromoCodeServer(input: {
   }
 }
 
-export async function redeemPromoCodeServer(
-  promoId: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const auth = await getAdminToken();
-  if (!auth.ok) return { ok: false, error: auth.error };
+export async function redeemPromoCodeServer(input: {
+  promoId: string;
+  userId?: string;
+  email?: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  const pb = await getAdminPb();
+  if (!pb) return { ok: false, error: "Chưa cấu hình server" };
 
-  const now = new Date().toISOString();
-  const res = await pbAdminRequest(
-    auth.token,
-    `/api/collections/customer_promos/records/${promoId}`,
-    {
-      method: "PATCH",
-      body: JSON.stringify({ used: true, used_at: now }),
-    },
-  );
-  if (!res.ok) return { ok: false, error: "cannot redeem" };
-  return { ok: true };
+  const promoId = input.promoId.trim();
+  if (!promoId) return { ok: false, error: "missing promoId" };
+
+  const email = normalizeEmail(input.email ?? "");
+  const userId = input.userId?.trim() ?? "";
+
+  try {
+    const record = await pb.collection("customer_promos").getOne(promoId);
+    if (record.used === true) return { ok: false, error: "Mã đã được sử dụng" };
+
+    const promoEmail = normalizeEmail(String(record.email ?? ""));
+    const promoUserId = String(record.user_id ?? "");
+
+    const ownerOk =
+      (userId && promoUserId && promoUserId === userId) ||
+      (email && promoEmail && promoEmail === email);
+
+    if (!ownerOk) return { ok: false, error: "Mã không thuộc tài khoản này" };
+
+    const now = new Date().toISOString();
+    await pb.collection("customer_promos").update(promoId, {
+      used: true,
+      used_at: now,
+    });
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "cannot redeem" };
+  }
 }

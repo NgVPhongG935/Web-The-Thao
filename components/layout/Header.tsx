@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { HeaderAction } from "@/components/layout/HeaderAction";
+import { UserMenu } from "@/components/layout/UserMenu";
 import { useCartStore } from "@/lib/store/cart";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { navItems } from "@/components/layout/MegaMenu";
@@ -141,7 +142,7 @@ export function Header() {
             <SearchBar className="hidden min-w-0 max-w-md flex-1 md:block" />
 
             <div className="relative z-30 ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <HeaderAction href={profileHref} label="Tài khoản" icon={CircleUserRound} />
+              <UserMenu />
               <HeaderAction
                 href={wishlistHref}
                 label="Yêu thích"
